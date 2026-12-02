@@ -1,0 +1,234 @@
+<title>Trung tâm Agent LED</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: header with global status, grid of 4 agent cards (status, toggle, quick actions, mini-log), approval-rules panel, full activity feed */
+:root{
+  --bg:#f5f6f8; --surface:#ffffff; --sunken:#eceef2; --fg:#1b2230; --muted:#5d6676; --line:#dde1e8;
+  --accent:#d9480f; --accent-soft:#fde8dc; --on-accent:#ffffff;
+  --ok:#2b8a3e; --ok-soft:#e3f4e6; --warn:#b7791f; --warn-soft:#fbf0d9; --bad:#c92a2a; --bad-soft:#fbe4e4;
+  --mk:#9c36b5; --cs:#1971c2; --kt:#2b8a3e; --dp:#d9480f;
+  --mk-soft:#f6e7fb; --cs-soft:#e1efff; --kt-soft:#e3f4e6; --dp-soft:#fde8dc;
+  --font:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-head:"Space Grotesk","Be Vietnam Pro",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12151b; --surface:#1a1f28; --sunken:#232a35; --fg:#e7eaf0; --muted:#9aa3b2; --line:#2e3644;
+  --accent:#ff7a3d; --accent-soft:#3a2418; --on-accent:#1a0f08;
+  --ok:#69db7c; --ok-soft:#1d3323; --warn:#f2c14e; --warn-soft:#382f17; --bad:#ff8787; --bad-soft:#3b1f22;
+  --mk:#da77f2; --cs:#74c0fc; --kt:#69db7c; --dp:#ff7a3d;
+  --mk-soft:#2e1f36; --cs-soft:#1b2b3d; --kt-soft:#1d3323; --dp-soft:#3a2418; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151b; --surface:#1a1f28; --sunken:#232a35; --fg:#e7eaf0; --muted:#9aa3b2; --line:#2e3644;
+  --accent:#ff7a3d; --accent-soft:#3a2418; --on-accent:#1a0f08;
+  --ok:#69db7c; --ok-soft:#1d3323; --warn:#f2c14e; --warn-soft:#382f17; --bad:#ff8787; --bad-soft:#3b1f22;
+  --mk:#da77f2; --cs:#74c0fc; --kt:#69db7c; --dp:#ff7a3d;
+  --mk-soft:#2e1f36; --cs-soft:#1b2b3d; --kt-soft:#1d3323; --dp-soft:#3a2418; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:12px;padding-block:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-head);font-weight:700;font-size:17px;margin-right:auto}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
+.dot.off{background:var(--muted);box-shadow:0 0 0 4px var(--sunken)}
+.sync{font-size:12px;color:var(--muted)}
+main{padding-block:22px 48px;display:grid;gap:22px}
+h1{font-family:var(--font-head);font-size:20px;margin:0;text-wrap:balance}
+h2{font-family:var(--font-head);font-size:16px;margin:0;text-wrap:balance}
+h3{font-family:var(--font-head);font-size:15px;margin:0;font-weight:600}
+.muted{color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}
+.agents{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.agent{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:14px;padding:16px;display:grid;gap:10px;align-content:start}
+.agent .head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.agent .name{font-family:var(--font-head);font-weight:600;font-size:15px}
+.agent .role{font-size:12px;color:var(--muted)}
+.switch{position:relative;width:38px;height:22px;border-radius:99px;background:var(--sunken);border:1px solid var(--line);cursor:pointer;flex:none}
+.switch i{position:absolute;top:1px;left:1px;width:18px;height:18px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s ease}
+.switch[aria-checked="true"]{background:var(--c)}
+.switch[aria-checked="true"] i{transform:translateX(16px);background:#fff}
+.stat-row{display:flex;gap:14px;flex-wrap:wrap;font-size:12px}
+.stat-row b{font-family:var(--font-head);font-size:16px;display:block;font-variant-numeric:tabular-nums}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--sunken);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.dept-mk{background:var(--mk-soft);color:var(--mk)} .pill.dept-cs{background:var(--cs-soft);color:var(--cs)} .pill.dept-kt{background:var(--kt-soft);color:var(--kt)} .pill.dept-dp{background:var(--dp-soft);color:var(--dp)}
+.mini-log{display:grid;gap:5px;font-size:12px}
+.mini-log .row{display:flex;gap:6px;justify-content:space-between;color:var(--muted)}
+.mini-log .row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:500;padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--sunken)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.primary:hover{filter:brightness(1.05)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:12px;min-width:0;align-content:start}
+.panel .head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rules{display:grid;gap:8px}
+.rule{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:var(--sunken)}
+.rule .t{font-size:13px}
+.rule .d{font-size:12px;color:var(--muted)}
+.list{display:grid;gap:8px}
+.item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--sunken);min-width:0}
+.item .body{flex:1;min-width:0}
+.item .t{font-weight:600;overflow-wrap:anywhere;font-size:13px}
+.item .d{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:500;z-index:20}
+.quick{display:flex;gap:8px;flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand"><span class="dot" id="globaldot"></span>Trung tâm Agent LED</div>
+    <span class="sync" id="sync">Đang kết nối…</span>
+  </div>
+</header>
+<main class="wrap" id="main"></main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.hidden=false; clearTimeout(toast._t); toast._t=setTimeout(()=>t.hidden=true,2400); }
+function sp(text){ try{ sendPrompt(text); toast('Đã gửi việc vào khung chat'); }catch(e){ toast('Mở khung chat để gửi: '+text); } }
+
+const AGENTS = [
+  {id:'dieuphoi', label:'Điều phối', cls:'dp', role:'Giám đốc vận hành — nhận việc, chia cho các bộ phận, kiểm tra chéo, báo cáo',
+    quick:[['Hôm nay có gì cần làm?','điều phối: hôm nay có gì cần làm?'],['Báo cáo tuần','điều phối: tổng hợp báo cáo tuần này']]},
+  {id:'marketing', label:'Marketing', cls:'mk', role:'Nội dung Facebook/Zalo/TikTok, khuyến mãi, quảng cáo, ảnh công trình',
+    quick:[['Viết bài tuần này','marketing: viết bài đăng cho tuần này'],['Kế hoạch nội dung tháng','marketing: lên kế hoạch nội dung tháng tới']]},
+  {id:'cskh', label:'CSKH & Bán hàng', cls:'cs', role:'Trả lời khách, tư vấn, báo giá, chốt đơn, chăm sóc sau bán, bảo hành',
+    quick:[['Khách chưa trả lời','xem khách nào trên Messenger/Zalo chưa được trả lời'],['Chăm sóc lại khách cũ','liệt kê khách cần chăm sóc lại']]},
+  {id:'khoketoan', label:'Kho & Kế toán', cls:'kt', role:'Tồn kho, nhập xuất, công nợ, thu chi, lãi lỗ, báo cáo tài chính',
+    quick:[['Hàng sắp hết','kiểm tra hàng sắp hết trong kho'],['Lãi lỗ tháng này','tổng hợp lãi lỗ tháng này']]},
+];
+
+const RULE_DEFS = [
+  {k:'nhantin', t:'Gửi tin nhắn / bình luận cho khách', d:'Luôn cần duyệt trước khi gửi'},
+  {k:'dangbai', t:'Đăng bài công khai, chạy quảng cáo', d:'Luôn cần duyệt trước khi đăng'},
+  {k:'giaca', t:'Cam kết giá, chiết khấu, hạn giao, bảo hành', d:'Luôn cần duyệt trước khi chốt'},
+  {k:'tienbac', t:'Ghi nhận thu/chi, sửa công nợ, sửa tồn kho', d:'Luôn cần duyệt trước khi ghi'},
+  {k:'xoadl', t:'Xoá hoặc ghi đè dữ liệu', d:'Luôn cần duyệt trước khi xoá'},
+];
+
+let db=null, canWrite=true;
+const state = { agentCfg:{}, logs:[] };
+const loaded = new Set();
+
+function fmtWhen(ts){ if(!ts) return ''; return new Date(ts).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+
+function agentCard(a){
+  const cfg = state.agentCfg[a.id] || {on:true};
+  const logs = state.logs.filter(l=>l.agent===a.id).sort((x,y)=>(y.ts||0)-(x.ts||0)).slice(0,3);
+  const card = document.createElement('div');
+  card.className='agent'; card.style.setProperty('--c',`var(--${a.cls})`);
+  card.innerHTML = `
+    <div class="head">
+      <div><div class="name">${a.label}</div><div class="role">${a.role}</div></div>
+      <div class="switch" role="switch" aria-checked="${cfg.on!==false}" tabindex="0" aria-label="Bật/tắt ${a.label}"><i></i></div>
+    </div>
+    <div class="stat-row">
+      <div><b>${logs.length}</b><span class="muted">việc gần đây</span></div>
+      <span class="pill ${cfg.on!==false?'ok':''}">${cfg.on!==false?'Đang hoạt động':'Đã tắt'}</span>
+    </div>
+    <div class="mini-log">${logs.length? logs.map(l=>`<div class="row"><span>${l.text||''}</span><span>${fmtWhen(l.ts)}</span></div>`).join('')
+      : `<div class="muted">${loaded.has('agentlog')?'Chưa có hoạt động nào.':'Đang tải…'}</div>`}</div>
+    <div class="quick">${a.quick.map(([label,prompt])=>`<button class="btn sm" data-prompt="${encodeURIComponent(prompt)}">${label}</button>`).join('')}</div>
+  `;
+  const sw = card.querySelector('.switch');
+  const setOn = async v => { if(!db) return toast('Chưa kết nối được dữ liệu.'); try{ await db.collection('agentcfg').doc(a.id).update({on:v}); }catch(e){ toast(errMsg(e)); } };
+  sw.addEventListener('click', ()=> canWrite && setOn(cfg.on===false));
+  sw.addEventListener('keydown', e=>{ if((e.key===' '||e.key==='Enter') && canWrite){ e.preventDefault(); setOn(cfg.on===false); } });
+  if(!canWrite) sw.style.cursor='not-allowed';
+  card.querySelectorAll('[data-prompt]').forEach(btn=> btn.addEventListener('click', ()=> sp(decodeURIComponent(btn.dataset.prompt))));
+  return card;
+}
+
+function errMsg(err){ const c = err&&err.code; if (c==='permission_denied'||c==='not_granted') return 'Bạn không có quyền sửa cài đặt này.'; return 'Không lưu được, thử lại sau.'; }
+
+function rulesPanel(){
+  const rules = state.rules || {};
+  const box = document.createElement('section'); box.className='panel';
+  box.innerHTML = `<div class="head"><h2>Quy tắc duyệt</h2><span class="muted" style="font-size:12px">Việc nào bắt buộc chờ bạn duyệt trước khi agent thực hiện</span></div>`;
+  const list = document.createElement('div'); list.className='rules';
+  for (const r of RULE_DEFS){
+    const on = rules[r.k] !== false;
+    const row = document.createElement('div'); row.className='rule';
+    row.innerHTML = `<div><div class="t">${r.t}</div><div class="d">${r.d}</div></div>`;
+    const sw = document.createElement('div'); sw.className='switch'; sw.setAttribute('role','switch'); sw.setAttribute('aria-checked',String(on)); sw.tabIndex=0; sw.innerHTML='<i></i>';
+    const setOn = async v => { if(!db) return toast('Chưa kết nối được dữ liệu.'); try{ await db.collection('settings').doc('rules').update({[r.k]:v}); }catch(e){ toast(errMsg(e)); } };
+    sw.addEventListener('click', ()=> canWrite && setOn(!on));
+    sw.addEventListener('keydown', e=>{ if((e.key===' '||e.key==='Enter') && canWrite){ e.preventDefault(); setOn(!on); } });
+    if(!canWrite) sw.style.cursor='not-allowed';
+    row.append(sw); list.append(row);
+  }
+  box.append(list);
+  return box;
+}
+
+function activityPanel(){
+  const box = document.createElement('section'); box.className='panel';
+  box.innerHTML = `<div class="head"><h2>Hoạt động gần đây</h2></div>`;
+  const rows = [...state.logs].sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,12);
+  if (!rows.length){ box.append(el('div',{class:'empty'}, loaded.has('agentlog')?'Chưa có hoạt động nào.':'Đang tải…')); return box; }
+  const list = document.createElement('div'); list.className='list';
+  for (const r of rows){
+    const a = AGENTS.find(x=>x.id===r.agent);
+    const item = document.createElement('div'); item.className='item';
+    item.innerHTML = `<div class="body"><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+        <span class="pill dept-${a?a.cls:'dp'}">${a?a.label:r.agent||'—'}</span>
+        <span class="pill">${fmtWhen(r.ts)}</span></div>
+      <div class="t">${r.text||''}</div></div>`;
+    list.append(item);
+  }
+  box.append(list);
+  return box;
+}
+
+function el(tag, attrs={}, text){ const e=document.createElement(tag); for(const [k,v] of Object.entries(attrs)){ if(k==='class') e.className=v; else e.setAttribute(k,v); } if(text!=null) e.textContent=text; return e; }
+
+function render(){
+  const main = document.getElementById('main'); main.replaceChildren();
+  const anyOn = AGENTS.some(a => (state.agentCfg[a.id]||{}).on !== false);
+  document.getElementById('globaldot').classList.toggle('off', !anyOn);
+
+  const grid = document.createElement('section'); grid.className='agents';
+  AGENTS.forEach(a => grid.append(agentCard(a)));
+  main.append(grid);
+
+  const cols = document.createElement('div'); cols.style.display='grid'; cols.style.gridTemplateColumns='repeat(auto-fit,minmax(320px,1fr))'; cols.style.gap='16px';
+  cols.append(rulesPanel(), activityPanel());
+  main.append(cols);
+}
+
+render();
+(async ()=>{
+  const sync = document.getElementById('sync');
+  const claude = window.claude;
+  db = claude && claude.use ? await claude.use('db') : null;
+  if (!db){ sync.textContent='Không kết nối được dữ liệu (cần đăng nhập claude.ai)'; canWrite=false; loaded.add('agentlog'); render(); return; }
+  try{ const user = await claude.use('user'); if (user && user.can){ const w = await user.can('data.write'); if (w===false) canWrite=false; } }catch(e){}
+
+  db.collection('agentcfg').onSnapshot(snap=>{
+    state.agentCfg = {}; snap.docs.forEach(d=> state.agentCfg[d.id] = d.data());
+    sync.textContent = 'Đã đồng bộ ' + new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+    render();
+  }, ()=>{});
+
+  db.collection('settings').onSnapshot(snap=>{
+    const rulesDoc = snap.docs.find(d=>d.id==='rules');
+    state.rules = rulesDoc ? rulesDoc.data() : {};
+    render();
+  }, ()=>{});
+
+  db.collection('agentlog').onSnapshot(snap=>{
+    state.logs = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    loaded.add('agentlog');
+    sync.textContent = 'Đã đồng bộ ' + new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+    render();
+  }, ()=>{ loaded.add('agentlog'); sync.textContent='Lỗi tải dữ liệu'; render(); });
+})();
+</script>

@@ -28,6 +28,10 @@ Dùng file Google Sheets / Excel theo cấu trúc ở skill `dieu-phoi` (file `r
 - **Phải hỏi trước:** ghi nhận thu/chi tiền, sửa công nợ, điều chỉnh số tồn kho, xoá hoặc sửa dòng đã có. Không bao giờ tự chuyển tiền hay nhập thông tin tài khoản ngân hàng.
 - Đây là hỗ trợ quản trị nội bộ, không thay thế kế toán có chứng chỉ khi làm báo cáo thuế.
 
+## Nhật ký hoạt động
+
+Sau khi hoàn thành một việc đáng chú ý (đã ghi nhận thu/chi sau khi được duyệt, đã lập báo cáo lãi lỗ, đã phát hiện cảnh báo tồn kho/công nợ...), ghi một dòng vào collection `agentlog` của artifact `https://claude.ai/artifact/3LPJiYodoRBS7KgrbmKG5V` qua công cụ `ArtifactData`: `{agent:"khoketoan", text:"<tóm tắt ngắn>", ts:<epoch ms hiện tại>}`. Trước khi làm việc, có thể đọc doc `khoketoan` trong collection `agentcfg` của artifact này — nếu `on === false` thì dừng lại và báo chủ doanh nghiệp bộ phận đang tắt.
+
 ## Kết quả trả về
 
 Bảng số liệu rõ ràng (đơn vị VNĐ, phân cách hàng nghìn bằng dấu chấm), kèm 2–3 nhận xét quan trọng nhất.

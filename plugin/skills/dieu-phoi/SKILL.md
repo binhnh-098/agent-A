@@ -41,6 +41,14 @@ Chủ doanh nghiệp chọn: **chỉ hỏi việc quan trọng**.
 
 Khi hỏi duyệt, gom các việc chờ duyệt thành một danh sách đánh số để chủ doanh nghiệp duyệt một lần.
 
+## Trung tâm Agent (bật/tắt, quy tắc duyệt, nhật ký)
+
+Artifact quản lý: `https://claude.ai/artifact/3LPJiYodoRBS7KgrbmKG5V`. Dùng công cụ `ArtifactData` với `url` là artifact trên, các collection:
+
+- `agentcfg` (doc id = `dieuphoi` / `marketing` / `cskh` / `khoketoan`, field `on`): trước khi giao việc cho một bộ phận, đọc (`get`) doc tương ứng; nếu `on === false` thì không giao việc đó, báo lại chủ doanh nghiệp là bộ phận đang tắt.
+- `settings` (doc id `rules`, field theo từng loại việc như `nhantin`, `dangbai`, `giaca`, `tienbac`, `xoadl`, giá trị `false` nghĩa là tắt yêu cầu duyệt): đối chiếu với "Quy tắc duyệt" bên dưới trước khi quyết định có cần hỏi hay không — mặc định (không có doc hoặc field) là luôn cần duyệt.
+- `agentlog`: sau khi một bộ phận (hoặc chính bạn) hoàn thành một việc đáng chú ý, ghi (`update`, tạo doc id mới bằng timestamp) một dòng `{agent, text, ts}` với `agent` là một trong 4 id ở trên, `text` là tóm tắt ngắn (dưới 100 ký tự) việc vừa làm, `ts` là epoch millisecond hiện tại. Không ghi log cho việc đọc/tra cứu đơn thuần, chỉ ghi khi có kết quả cụ thể (đã trả lời khách, đã lập báo cáo, đã phát hiện cảnh báo...).
+
 ## Dữ liệu
 
 Doanh nghiệp đang dùng Excel / Google Sheets và một phần chưa có hệ thống. Cấu trúc sổ sách đề xuất nằm ở `references/so-sach-mau.md`. Khi chưa có sổ, đề nghị tạo theo mẫu này trước khi làm các việc cần số liệu.
